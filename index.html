@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MemoRISE 🌙</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800;900&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Poppins',sans-serif; background:linear-gradient(135deg,#0f0c29,#302b63,#24243e); min-height:100vh; color:white; padding:20px; }
+  .stars { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0;
+    background-image:radial-gradient(1px 1px at 15% 25%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 85% 15%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 45% 65%,rgba(255,255,255,.6),transparent),radial-gradient(1px 1px at 8% 75%,rgba(255,255,255,.8),transparent),radial-gradient(1px 1px at 72% 45%,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 28% 85%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 92% 38%,rgba(255,255,255,.6),transparent),radial-gradient(1px 1px at 55% 18%,rgba(255,255,255,.9),transparent),radial-gradient(1px 1px at 38% 92%,rgba(255,255,255,.4),transparent),radial-gradient(2px 2px at 62% 55%,rgba(255,215,0,.3),transparent); }
+  .container { position:relative; z-index:1; max-width:960px; margin:0 auto; }
+
+  /* HEADER */
+  .header { text-align:center; margin-bottom:20px; padding:28px 20px; background:rgba(255,255,255,.04); border-radius:24px; border:1px solid rgba(255,215,0,.25); backdrop-filter:blur(12px); }
+  .moon { font-size:44px; animation:float 3s ease-in-out infinite; display:inline-block; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .brand { font-size:2.6rem; font-weight:900; letter-spacing:-1px; margin:6px 0 4px; }
+  .brand .memo { background:linear-gradient(90deg,#ffffff,#e0e0e0); -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-weight:300; }
+  .brand .rise { background:linear-gradient(90deg,#ffd700,#ff9f43,#ffd700); -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-weight:900; text-shadow:none; }
+  .header p { color:rgba(255,255,255,.55); font-size:.85rem; }
+
+  /* TABS */
+  .tabs { display:flex; gap:6px; margin-bottom:18px; background:rgba(255,255,255,.05); padding:5px; border-radius:16px; }
+  .tab { flex:1; padding:10px 6px; border:none; background:transparent; color:rgba(255,255,255,.45); font-family:'Poppins',sans-serif; font-size:.8rem; font-weight:600; border-radius:12px; cursor:pointer; transition:all .2s; }
+  .tab.active { background:linear-gradient(135deg,#4472C4,#1F4E78); color:white; }
+  .page { display:none; } .page.active { display:block; }
+
+  /* TODAY CARD */
+  .today-card { background:linear-gradient(135deg,#1a472a,#2d6a4f); border-radius:20px; padding:24px; margin-bottom:16px; border:1px solid rgba(255,215,0,.3); text-align:center; box-shadow:0 8px 32px rgba(0,0,0,.3); }
+  .today-label { font-size:.68rem; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,.6); }
+  .today-ayah { font-size:3.5rem; font-weight:900; color:#ffd700; line-height:1.1; margin:4px 0; }
+  .today-surah { font-size:.95rem; color:rgba(255,255,255,.8); }
+  .today-type { display:inline-block; margin-top:10px; padding:4px 16px; border-radius:20px; font-size:.72rem; font-weight:700; letter-spacing:1px; }
+  .type-memorize { background:rgba(255,215,0,.2); color:#ffd700; border:1px solid rgba(255,215,0,.4); }
+  .type-review { background:rgba(100,149,237,.2); color:#87ceeb; border:1px solid rgba(100,149,237,.4); }
+
+  /* PLAYERS */
+  .players { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
+  .player-card { background:rgba(255,255,255,.05); border-radius:18px; padding:18px; border:1px solid rgba(255,255,255,.08); transition:transform .2s,border-color .2s; }
+  .player-card:hover { transform:translateY(-3px); border-color:rgba(255,215,0,.3); }
+  .player-name { font-size:.95rem; font-weight:700; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+  .player-avatar { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.95rem; }
+  .avatar-farah { background:linear-gradient(135deg,#ff6b6b,#ee5a24); }
+  .avatar-dalal { background:linear-gradient(135deg,#a29bfe,#6c5ce7); }
+  .streak-row { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  .streak-num { font-size:1.9rem; font-weight:800; color:#ff7675; }
+  .streak-label { font-size:.68rem; color:rgba(255,255,255,.5); }
+  .stat-row { display:flex; justify-content:space-between; }
+  .stat { text-align:center; }
+  .stat-val { font-size:1.1rem; font-weight:700; color:#74b9ff; }
+  .stat-lbl { font-size:.6rem; color:rgba(255,255,255,.4); text-transform:uppercase; letter-spacing:1px; }
+
+  /* PROGRESS */
+  .progress-section { background:rgba(255,255,255,.05); border-radius:18px; padding:18px 22px; margin-bottom:16px; border:1px solid rgba(255,255,255,.08); }
+  .section-title { font-size:.74rem; letter-spacing:1px; text-transform:uppercase; color:rgba(255,255,255,.45); margin-bottom:12px; }
+  .progress-bar-bg { background:rgba(255,255,255,.1); border-radius:10px; height:13px; overflow:hidden; margin-bottom:6px; }
+  .progress-bar-fill { height:100%; border-radius:10px; background:linear-gradient(90deg,#ffd700,#ff9f43); transition:width 1.2s ease; position:relative; overflow:hidden; }
+  .progress-bar-fill::after { content:''; position:absolute; top:0; left:-100%; width:100%; height:100%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent); animation:shimmer 2s infinite; }
+  @keyframes shimmer { to{left:100%} }
+  .progress-label { display:flex; justify-content:space-between; font-size:.72rem; color:rgba(255,255,255,.45); }
+  .progress-count { font-size:.78rem; color:#ffd700; font-weight:700; }
+
+  /* POLL */
+  .poll-section { background:rgba(255,255,255,.05); border-radius:18px; padding:18px 22px; margin-bottom:16px; border:1px solid rgba(255,255,255,.08); text-align:center; }
+  .poll-section h3 { font-size:.95rem; font-weight:700; margin-bottom:16px; }
+  .poll-buttons { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .poll-btn { padding:11px 22px; border:none; border-radius:50px; font-size:.95rem; font-weight:700; cursor:pointer; transition:transform .15s,box-shadow .15s; font-family:'Poppins',sans-serif; }
+  .poll-btn:hover { transform:translateY(-3px); box-shadow:0 8px 20px rgba(0,0,0,.3); }
+  .poll-btn:active { transform:scale(.96); }
+  .btn-yes { background:linear-gradient(135deg,#00b894,#00cec9); color:white; }
+  .btn-no { background:linear-gradient(135deg,#d63031,#e17055); color:white; }
+  .btn-notyet { background:linear-gradient(135deg,#636e72,#b2bec3); color:white; }
+  .poll-result { margin-top:14px; font-size:1rem; display:none; padding:10px; border-radius:12px; background:rgba(255,255,255,.08); }
+
+  /* LOG PREVIOUS DAYS */
+  .log-section { background:rgba(255,255,255,.05); border-radius:18px; padding:18px 22px; margin-bottom:16px; border:1px solid rgba(255,255,255,.08); }
+  .log-grid { display:grid; gap:8px; margin-top:12px; }
+  .log-row { display:flex; align-items:center; gap:10px; padding:10px 12px; background:rgba(255,255,255,.04); border-radius:12px; border:1px solid rgba(255,255,255,.06); }
+  .log-date { font-size:.75rem; color:rgba(255,255,255,.5); min-width:80px; }
+  .log-ayah { font-size:.8rem; font-weight:700; color:#ffd700; min-width:60px; }
+  .log-btns { display:flex; gap:6px; margin-left:auto; }
+  .log-btn { padding:4px 12px; border:none; border-radius:20px; font-size:.72rem; font-weight:700; cursor:pointer; font-family:'Poppins',sans-serif; transition:all .15s; opacity:.6; }
+  .log-btn.active { opacity:1; transform:scale(1.05); }
+  .log-btn-yes { background:#00b894; color:white; }
+  .log-btn-no { background:#d63031; color:white; }
+  .log-btn-review { background:#4472C4; color:white; font-size:.68rem; }
+  .log-type { font-size:.68rem; color:rgba(255,255,255,.35); min-width:50px; }
+
+  /* TAFSEER */
+  .tafseer-card { background:rgba(255,255,255,.05); border-radius:18px; padding:20px 22px; margin-bottom:12px; border:1px solid rgba(255,255,255,.06); cursor:pointer; transition:all .2s; }
+  .tafseer-card:hover { border-color:rgba(255,215,0,.3); transform:translateY(-2px); }
+  .tafseer-card.highlight { border-color:#ffd700; background:rgba(255,215,0,.06); }
+  .tafseer-header { display:flex; align-items:center; justify-content:space-between; }
+  .ayah-badge { background:linear-gradient(135deg,#ffd700,#ff9f43); color:#000; font-weight:800; font-size:.82rem; padding:3px 14px; border-radius:20px; }
+  .tafseer-arabic { font-size:1.25rem; color:#ffd700; text-align:right; direction:rtl; line-height:1.8; margin:12px 0 8px; font-family:serif; }
+  .tafseer-translation { font-size:.85rem; color:rgba(255,255,255,.85); font-style:italic; margin-bottom:10px; line-height:1.6; border-left:3px solid rgba(255,215,0,.4); padding-left:10px; }
+  .tafseer-body { font-size:.8rem; color:rgba(255,255,255,.62); line-height:1.75; }
+  .tafseer-body strong { color:rgba(255,255,255,.9); }
+  .chevron { transition:transform .3s; color:rgba(255,255,255,.35); font-size:1rem; }
+  .tafseer-card.open .chevron { transform:rotate(180deg); }
+  .tafseer-content { display:none; margin-top:12px; }
+  .tafseer-card.open .tafseer-content { display:block; }
+
+  /* CALENDAR */
+  .calendar-section { background:rgba(255,255,255,.05); border-radius:18px; padding:18px 22px; margin-bottom:16px; border:1px solid rgba(255,255,255,.08); }
+  .calendar-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin-top:12px; }
+  .cal-header { text-align:center; font-size:.58rem; color:rgba(255,255,255,.4); padding-bottom:4px; font-weight:700; letter-spacing:.5px; }
+  .cal-header.fri { color:#87ceeb; }
+  .cal-cell { aspect-ratio:1; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:.52rem; cursor:default; border:1px solid transparent; }
+  .cal-num { font-size:.62rem; font-weight:700; }
+  .cal-ayah { font-size:.48rem; opacity:.75; }
+  .cal-empty { background:transparent; border:none; }
+  .cal-done { background:linear-gradient(135deg,#00b894,#00cec9); }
+  .cal-today { background:linear-gradient(135deg,#ffd700,#ff9f43); color:#000 !important; }
+  .cal-review-done { background:rgba(100,149,237,.45); border-color:rgba(100,149,237,.5); }
+  .cal-review-future { background:rgba(100,149,237,.12); border-color:rgba(100,149,237,.2); color:rgba(255,255,255,.4); }
+  .cal-future { background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.05); color:rgba(255,255,255,.25); }
+  .legend { display:flex; gap:12px; flex-wrap:wrap; margin-top:10px; }
+  .legend-item { display:flex; align-items:center; gap:5px; font-size:.68rem; color:rgba(255,255,255,.45); }
+  .legend-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+
+  @media(max-width:580px) {
+    .players { grid-template-columns:1fr; }
+    .today-ayah { font-size:2.6rem; }
+    .brand { font-size:2rem; }
+    .log-row { flex-wrap:wrap; }
+  }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="container">
+
+  <div class="header">
+    <div class="moon">🌙</div>
+    <div class="brand"><span class="memo">Memo</span><span class="rise">RISE</span></div>
+    <p>Farah & Dalal · Al-Baqarah · 1 Ayah a Day · Fridays: Review 🔄</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('home',this)">🏠 Home</button>
+    <button class="tab" onclick="switchTab('tafseer',this)">📖 Tafseer</button>
+    <button class="tab" onclick="switchTab('log',this)">📝 Log Days</button>
+    <button class="tab" onclick="switchTab('calendar',this)">🗓 Schedule</button>
+  </div>
+
+  <!-- HOME -->
+  <div class="page active" id="page-home">
+    <div class="today-card">
+      <div class="today-label">Today</div>
+      <div class="today-ayah" id="todayAyah">—</div>
+      <div class="today-surah" id="todaySurah">Surah Al-Baqarah</div>
+      <span class="today-type" id="todayType">—</span>
+    </div>
+    <div class="players">
+      <div class="player-card">
+        <div class="player-name"><div class="player-avatar avatar-farah">🌸</div> Farah</div>
+        <div class="streak-row">
+          <div class="streak-num" id="farahStreak">0</div>
+          <div><div style="font-size:1.1rem">🔥</div><div class="streak-label">day streak</div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><div class="stat-val" id="farahTotal">0</div><div class="stat-lbl">Memorized</div></div>
+          <div class="stat"><div class="stat-val" id="farahDays">0</div><div class="stat-lbl">Days Logged</div></div>
+        </div>
+      </div>
+      <div class="player-card">
+        <div class="player-name"><div class="player-avatar avatar-dalal">🌺</div> Dalal</div>
+        <div class="streak-row">
+          <div class="streak-num" id="dalalStreak">0</div>
+          <div><div style="font-size:1.1rem">🔥</div><div class="streak-label">day streak</div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><div class="stat-val" id="dalalTotal">0</div><div class="stat-lbl">Memorized</div></div>
+          <div class="stat"><div class="stat-val" id="dalalDays">0</div><div class="stat-lbl">Days Logged</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-section">
+      <div class="section-title">📖 Journey through Al-Baqarah — 286 Ayahs</div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+      <div class="progress-label"><span>Ayah 1</span><span class="progress-count" id="progressText">0 / 286</span><span>Ayah 286</span></div>
+    </div>
+    <div class="poll-section">
+      <h3 id="pollQuestion">Did you memorize today's ayah? 📖</h3>
+      <div id="whoPrompt" style="margin-bottom:14px;">
+        <p style="font-size:.8rem;color:rgba(255,255,255,.55);margin-bottom:10px;">Who are you? 👇</p>
+        <div style="display:flex;gap:10px;justify-content:center;">
+          <button class="poll-btn" style="background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:white;" onclick="setMe('farah')">🌸 Farah</button>
+          <button class="poll-btn" style="background:linear-gradient(135deg,#a29bfe,#6c5ce7);color:white;" onclick="setMe('dalal')">🌺 Dalal</button>
+        </div>
+      </div>
+      <div id="pollWho" style="font-size:.75rem;color:rgba(255,255,255,.4);margin-bottom:10px;"></div>
+      <div class="poll-buttons" id="pollBtns" style="display:none;">
+        <button class="poll-btn btn-yes" onclick="vote('yes')">✅ Yes!</button>
+        <button class="poll-btn btn-notyet" onclick="vote('notyet')">⏳ Not Yet</button>
+        <button class="poll-btn btn-no" onclick="vote('no')">❌ No</button>
+      </div>
+      <div class="poll-result" id="pollResult"></div>
+    </div>
+  </div>
+
+  <!-- TAFSEER -->
+  <div class="page" id="page-tafseer">
+    <div id="tafseerCards"></div>
+  </div>
+
+  <!-- LOG DAYS -->
+  <div class="page" id="page-log">
+    <div class="log-section">
+      <div class="section-title">📝 Log Your Progress — tap ✅ or ❌ for each day</div>
+      <p style="font-size:.75rem;color:rgba(255,255,255,.45);margin-bottom:4px;">Fridays are review days 🔄 — mark them separately. Your streaks update automatically.</p>
+      <div class="log-grid" id="logGrid"></div>
+    </div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="page" id="page-calendar">
+    <div class="calendar-section">
+      <div class="section-title">🗓 30-Day Schedule</div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#00b894"></div> Memorized</div>
+        <div class="legend-item"><div class="legend-dot" style="background:linear-gradient(135deg,#ffd700,#ff9f43)"></div> Today</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(100,149,237,.4)"></div> Review (Fri)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(255,255,255,.08)"></div> Upcoming</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+// ─── CONFIG ──────────────────────────────────────────────────────────────────
+const START = new Date(2026, 2, 26); // March 26, 2026 (month is 0-indexed)
+const START_AYAH = 6;
+const PRE_MEMORIZED = 5; // already knew 1–5 before we started
+const TOTAL = 286;
+const DAY_NAMES = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+
+// ─── TAFSEER DATA ─────────────────────────────────────────────────────────────
+const TAFSEER = [
+  { ayah:1, arabic:'الٓمٓ', translation:'"Alif, Lam, Meem."',
+    tafseer:`These are the <strong>Huruf Muqatta'at</strong> — mysterious disconnected letters whose true meaning is known only to Allah. Scholars say they are a divine challenge: this magnificent Quran is composed of letters you use every day, yet no human can produce anything like it. They grab attention and signal: something extraordinary follows.` },
+  { ayah:2, arabic:'ذَٰلِكَ الْكِتَابُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ', translation:'"This is the Book about which there is no doubt, a guidance for those conscious of Allah."',
+    tafseer:`Allah immediately declares the Quran's perfection: <strong>no doubt, no error, no contradiction</strong>. The word <em>huda</em> (guidance) is paired with <em>Al-Muttaqeen</em> — those who are God-conscious. The Quran is guidance for all, but only those with taqwa truly benefit, like rain that brings life only to fertile soil.` },
+  { ayah:3, arabic:'الَّذِينَ يُؤْمِنُونَ بِالْغَيْبِ وَيُقِيمُونَ الصَّلَاةَ وَمِمَّا رَزَقْنَاهُمْ يُنفِقُونَ', translation:'"Who believe in the unseen, establish prayer, and spend out of what We have provided for them."',
+    tafseer:`Three qualities of the Muttaqeen: <strong>Iman bil-Ghayb</strong> — belief in what cannot be seen (Allah, angels, the Hereafter); <strong>establishing Salah</strong> — not just performing it, but giving it its full rights; and <strong>spending from what Allah gave</strong> — acknowledging that wealth is a trust, not just a possession.` },
+  { ayah:4, arabic:'وَالَّذِينَ يُؤْمِنُونَ بِمَا أُنزِلَ إِلَيْكَ وَمَا أُنزِلَ مِن قَبْلِكَ وَبِالْآخِرَةِ هُمْ يُوقِنُونَ', translation:'"And who believe in what has been revealed to you and what was revealed before you, and of the Hereafter they are certain."',
+    tafseer:`A true believer follows all prophets and all divine scriptures — the Torah of Musa, the Psalms of Dawud, the Gospel of Isa. <strong>Islam completes and preserves all revelation</strong>. The word <em>yuqinoon</em> for the Hereafter means unshakeable certainty — stronger than just belief.` },
+  { ayah:5, arabic:'أُولَٰئِكَ عَلَىٰ هُدًى مِّن رَّبِّهِمْ ۖ وَأُولَٰئِكَ هُمُ الْمُفْلِحُونَ', translation:'"Those are upon right guidance from their Lord, and it is those who are the successful."',
+    tafseer:`The beautiful conclusion: those with these qualities are on <strong>guidance directly from their Lord</strong>. <em>Huda min rabbihim</em> — from your Rabb, who created and nurtures you. And they are <em>Al-Muflihoon</em>: the truly successful — not just in worldly terms, but flourishing completely in both worlds.` },
+  { ayah:6, arabic:'إِنَّ الَّذِينَ كَفَرُوا سَوَاءٌ عَلَيْهِمْ أَأَنذَرْتَهُمْ أَمْ لَمْ تُنذِرْهُمْ لَا يُؤْمِنُونَ', translation:'"Indeed, those who disbelieve — it is all the same whether you warn them or not — they will not believe."',
+    tafseer:`After describing believers, Allah describes those who have <strong>wilfully sealed their hearts</strong>. This refers not to all non-believers but those who heard truth, understood it, and consciously rejected it out of arrogance. The Prophet ﷺ grieved trying to guide everyone — Allah consoles him: some have chosen their path, and that burden is not yours to carry.` },
+];
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+function sameDay(a,b){ return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate(); }
+function dateKey(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function countMemDays(from,to){
+  let c=0,d=new Date(from);
+  while(d<=to){ if(d.getDay()!==5) c++; d.setDate(d.getDate()+1); }
+  return c;
+}
+function getAyahForDate(d){
+  if(d<START) return null;
+  if(d.getDay()===5) return 'review';
+  return PRE_MEMORIZED + countMemDays(START,d);
+}
+function getReviewRange(fri){
+  const prev=new Date(fri); prev.setDate(prev.getDate()-1);
+  const last=prev>=START ? PRE_MEMORIZED+countMemDays(START,prev) : PRE_MEMORIZED;
+  return `1–${last}`;
+}
+
+// ─── SHARED DATABASE ──────────────────────────────────────────────────────────
+const API='/data';
+let _cache=null;
+
+async function getState(){
+  if(_cache) return _cache;
+  try{
+    const res=await fetch(API);
+    _cache=await res.json();
+    return _cache;
+  }catch(e){ _cache={farahLog:{},dalalLog:{}}; return _cache; }
+}
+
+async function saveState(s){
+  _cache=s;
+  try{
+    await fetch(API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(s)});
+  }catch(e){ console.error('Save failed',e); }
+}
+
+const today=new Date(); today.setHours(0,0,0,0);
+const isFriday=today.getDay()===5;
+const todayAyah=getAyahForDate(today);
+
+// ─── TODAY CARD ───────────────────────────────────────────────────────────────
+const ayahEl=document.getElementById('todayAyah');
+const typeEl=document.getElementById('todayType');
+const surahEl=document.getElementById('todaySurah');
+const pollQ=document.getElementById('pollQuestion');
+if(isFriday){
+  ayahEl.textContent='🔄';
+  surahEl.textContent=`Review Ayahs ${getReviewRange(today)} — Al-Baqarah`;
+  typeEl.textContent='REVIEW DAY'; typeEl.className='today-type type-review';
+  pollQ.textContent='Did you complete your Friday review? 📖';
+} else if(today<START){
+  ayahEl.textContent='6';
+  surahEl.textContent='Al-Baqarah — Starting March 26!';
+  typeEl.textContent='COMING SOON'; typeEl.className='today-type type-review';
+} else {
+  ayahEl.textContent=todayAyah;
+  surahEl.textContent='Surah Al-Baqarah';
+  typeEl.textContent='MEMORIZE TODAY'; typeEl.className='today-type type-memorize';
+  pollQ.textContent=`Did you memorize Ayah ${todayAyah}? 📖`;
+}
+
+// ─── STATS ────────────────────────────────────────────────────────────────────
+function computeStats(log){
+  let total=0,streak=0,days=0;
+  const keys=Object.keys(log).sort();
+  // streak: count consecutive done days backwards from today
+  let s=0;
+  const d=new Date(today);
+  for(let i=0;i<365;i++){
+    const k=dateKey(d);
+    if(!log[k]||!log[k].done) break;
+    if(d.getDay()!==5) s++;
+    d.setDate(d.getDate()-1);
+  }
+  streak=s;
+  keys.forEach(k=>{ if(log[k]&&log[k].done){ days++; if(log[k].type==='memorize') total++; } });
+  return {total,streak,days};
+}
+async function refreshStats(){
+  const state=await getState();
+  const f=computeStats(state.farahLog||{});
+  const dl=computeStats(state.dalalLog||{});
+  document.getElementById('farahStreak').textContent=f.streak;
+  document.getElementById('farahTotal').textContent=f.total;
+  document.getElementById('farahDays').textContent=f.days;
+  document.getElementById('dalalStreak').textContent=dl.streak;
+  document.getElementById('dalalTotal').textContent=dl.total;
+  document.getElementById('dalalDays').textContent=dl.days;
+  const pct=Math.min((f.total/TOTAL)*100,100);
+  document.getElementById('progressBar').style.width=pct+'%';
+  document.getElementById('progressText').textContent=`${f.total} / ${TOTAL}`;
+}
+refreshStats();
+
+// ─── WHO AM I ─────────────────────────────────────────────────────────────────
+let ME=localStorage.getItem('memorise_me')||null;
+function setMe(who){
+  ME=who; localStorage.setItem('memorise_me',who);
+  document.getElementById('whoPrompt').style.display='none';
+  document.getElementById('pollBtns').style.display='flex';
+  document.getElementById('pollWho').textContent=`Logging for: ${who==='farah'?'Farah 🌸':'Dalal 🌺'}`;
+}
+if(ME){
+  document.getElementById('whoPrompt').style.display='none';
+  document.getElementById('pollBtns').style.display='flex';
+  document.getElementById('pollWho').textContent=`Logging for: ${ME==='farah'?'Farah 🌸':'Dalal 🌺'}`;
+}
+
+// ─── POLL ─────────────────────────────────────────────────────────────────────
+async function vote(choice){
+  if(!ME){ alert('Please select who you are first!'); return; }
+  const result=document.getElementById('pollResult');
+  const state=await getState();
+  const msgs={
+    yes:['🔥 MashaAllah! Barakallah feeki! 💚','✨ Amazing! Allah bless your journey!','🌟 Keep it up — one ayah at a time!'],
+    notyet:['⏳ Still have time tonight!','🌙 10 minutes before sleep counts!'],
+    no:['💙 Tomorrow is a fresh start!','🤍 Allah sees your effort — don\'t give up!']
+  };
+  const msg=msgs[choice][Math.floor(Math.random()*msgs[choice].length)];
+  const k=dateKey(today);
+  const entry={type:isFriday?'review':'memorize',ayah:todayAyah,done:choice==='yes'};
+  if(ME==='farah') state.farahLog[k]=entry;
+  else state.dalalLog[k]=entry;
+  await saveState(state);
+  await refreshStats();
+  await buildLogGrid();
+  result.style.display='block'; result.textContent=msg;
+  document.querySelectorAll('.poll-btn').forEach(b=>b.disabled=true);
+}
+
+// ─── LOG GRID ─────────────────────────────────────────────────────────────────
+async function buildLogGrid(){
+  const grid=document.getElementById('logGrid');
+  grid.innerHTML='';
+  const state=await getState();
+  const days=[];
+  const d=new Date(START);
+  const limit=new Date(today); limit.setDate(limit.getDate()+1);
+  while(d<limit){ days.push(new Date(d)); d.setDate(d.getDate()+1); }
+
+  days.reverse().forEach(day=>{
+    const k=dateKey(day);
+    const isFri=day.getDay()===5;
+    const ayah=getAyahForDate(day);
+    const logF=state.farahLog[k]||{};
+    const logD=state.dalalLog[k]||{};
+    const isToday2=sameDay(day,today);
+
+    const row=document.createElement('div');
+    row.className='log-row';
+    const dayName=DAY_NAMES[day.getDay()];
+    const dateStr=`${day.getDate()}/${day.getMonth()+1}`;
+
+    let ayahStr=isFri ? `🔄 Review ${getReviewRange(day)}` : `Ayah ${ayah}`;
+    let typeStr=isFri ? 'review' : 'memorize';
+
+    row.innerHTML=`
+      <div>
+        <div class="log-date">${dayName} ${dateStr}${isToday2?' <span style="color:#ffd700;font-size:.65rem">TODAY</span>':''}</div>
+        <div class="log-ayah">${ayahStr}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;margin-left:auto;align-items:flex-end">
+        <div style="font-size:.62rem;color:rgba(255,255,255,.35);margin-bottom:2px;">Farah &nbsp;&nbsp;&nbsp; Dalal</div>
+        <div class="log-btns">
+          <div style="display:flex;gap:4px;align-items:center">
+            <button class="log-btn log-btn-yes ${logF.done===true?'active':''}" onclick="logDay('farah','${k}','${typeStr}',${isFri?'null':ayah},true)">✅</button>
+            <button class="log-btn log-btn-no ${logF.done===false?'active':''}" onclick="logDay('farah','${k}','${typeStr}',${isFri?'null':ayah},false)">❌</button>
+          </div>
+          <div style="width:1px;background:rgba(255,255,255,.1);margin:0 4px"></div>
+          <div style="display:flex;gap:4px;align-items:center">
+            <button class="log-btn log-btn-yes ${logD.done===true?'active':''}" onclick="logDay('dalal','${k}','${typeStr}',${isFri?'null':ayah},true)">✅</button>
+            <button class="log-btn log-btn-no ${logD.done===false?'active':''}" onclick="logDay('dalal','${k}','${typeStr}',${isFri?'null':ayah},false)">❌</button>
+          </div>
+        </div>
+      </div>`;
+    grid.appendChild(row);
+  });
+}
+buildLogGrid();
+
+async function logDay(who,key,type,ayah,done){
+  const state=await getState();
+  const entry={type,done};
+  if(ayah!==null) entry.ayah=ayah;
+  if(who==='farah') state.farahLog[key]=entry;
+  else state.dalalLog[key]=entry;
+  await saveState(state);
+  await refreshStats();
+  await buildLogGrid();
+}
+
+// ─── TAFSEER ──────────────────────────────────────────────────────────────────
+const tc=document.getElementById('tafseerCards');
+TAFSEER.forEach((t,i)=>{
+  const isHighlight=!isFriday&&todayAyah===t.ayah;
+  const div=document.createElement('div');
+  div.className='tafseer-card'+(isHighlight?' highlight open':i===0?' open':'');
+  div.innerHTML=`
+    <div class="tafseer-header" onclick="this.parentElement.classList.toggle('open')">
+      <span class="ayah-badge">Ayah ${t.ayah}</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="tafseer-content">
+      <div class="tafseer-arabic">${t.arabic}</div>
+      <div class="tafseer-translation">${t.translation}</div>
+      <div class="tafseer-body">${t.tafseer}</div>
+    </div>`;
+  tc.appendChild(div);
+});
+
+// ─── CALENDAR ─────────────────────────────────────────────────────────────────
+const cg=document.getElementById('calendarGrid');
+DAY_NAMES.forEach(d=>{
+  const h=document.createElement('div');
+  h.className='cal-header'+(d==='FRI'?' fri':'');
+  h.textContent=d; cg.appendChild(h);
+});
+// Blank cells to align start date
+const startDow=START.getDay(); // 0=Sun
+for(let i=0;i<startDow;i++){
+  const blank=document.createElement('div'); blank.className='cal-cell cal-empty'; cg.appendChild(blank);
+}
+for(let i=0;i<30;i++){
+  const d=new Date(START); d.setDate(d.getDate()+i);
+  const isFri=d.getDay()===5;
+  const isToday2=sameDay(d,today);
+  const isPast=d<today;
+  const ayah=getAyahForDate(d);
+  const cell=document.createElement('div');
+  let cls='cal-cell ';
+  if(isToday2) cls+='cal-today';
+  else if(isFri) cls+=(isPast?'cal-review-done':'cal-review-future');
+  else cls+=(isPast?'cal-done':'cal-future');
+  cell.className=cls;
+  cell.innerHTML=`<div class="cal-num">${d.getDate()}/${d.getMonth()+1}</div><div class="cal-ayah">${isFri?'🔄':'A'+ayah}</div>`;
+  cg.appendChild(cell);
+}
+
+// ─── TABS ─────────────────────────────────────────────────────────────────────
+function switchTab(tab,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  if(el) el.classList.add('active');
+  if(tab==='log') buildLogGrid();
+}
+</script>
+</body>
+</html>
